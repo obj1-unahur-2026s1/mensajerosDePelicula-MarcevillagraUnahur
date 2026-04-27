@@ -1,0 +1,22 @@
+import mensajeros.*
+import vehiculos.*
+import destinos.*
+import paquetes.*
+
+describe "Primera parte: Destinos y mensajeros" {
+  test "Roberto (90kg) puede llevar un paquete pago en camion con 1 acoplado a Brooklyn" {
+    roberto.pesoPropio(90)
+    camion.acoplados(1)
+    roberto.vehiculo(camion)
+    paquete.estaPago(true)
+    paquete.destino(puenteDeBrooklyn)
+    assert.that(paquete.puedeSerEntregadoPor(roberto))
+  }
+
+  test "Neo con credito no puede llevar un paquete no pago a La Matrix" {
+    neo.tieneCredito(true)
+    paquete.estaPago(false)
+    paquete.destino(laMatrix)
+    assert.notThat(paquete.puedeSerEntregadoPor(neo))
+  }
+}

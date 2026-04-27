@@ -1,0 +1,91 @@
+import empresa.*
+import mensajeros.*
+import paquetes.*
+import destinos.*
+import vehiculos.*
+
+describe "Tercera parte: Mensajeria recargada" {
+  method initialize() {
+    empresaDeMensajeria.reiniciar()
+    paquetonViajero.limpiarDestinos()
+  }
+
+  test "Averiguar si un paquete puede ser entregado por la empresa" {
+    empresaDeMensajeria.contratar(neo)
+    empresaDeMensajeria.contratar(roberto)
+    paquetito.destino(puenteDeBrooklyn)
+    assert.that(empresaDeMensajeria.puedeEntregar(paquetito))
+  }
+
+  test "Obtener todos los mensajeros que pueden llevar un paquete" {
+    empresaDeMensajeria.contratar(neo) 
+    empresaDeMensajeria.contratar(chuckNorris) 
+    empresaDeMensajeria.contratar(roberto) 
+    paquete.estaPago(true)
+    paquete.destino(laMatrix)
+    assert.equals(#{neo, chuckNorris}, empresaDeMensajeria.mensajerosQuePuedenLlevar(paquete).asSet())
+  }
+
+  test "Saber si una mensajeria tiene sobrepeso (promedio > 500)" {
+    empresaDeMensajeria.contratar(chuckNorris) 
+    assert.notThat(empresaDeMensajeria.tieneSobrepeso())
+    
+    camion.acoplados(2)
+    roberto.vehiculo(camion)
+    roberto.pesoPropio(90) 
+    empresaDeMensajeria.contratar(roberto) 
+    assert.that(empresaDeMensajeria.tieneSobrepeso())
+  }
+
+  test "Enviar paquete suma a facturacion si se puede entregar" {
+    empresaDeMensajeria.contratar(chuckNorris)
+    paquete.estaPago(true)
+    paquete.destino(laMatrix)
+    empresaDeMensajeria.enviar(paquete)
+    assert.equals(50, empresaDeMensajeria.facturacion())
+    assert.that(empresaDeMensajeria.paquetesPendientes().isEmpty())
+  }
+
+  test "Enviar paquete lo agrega a pendientes si no se puede entregar" {
+    empresaDeMensajeria.contratar(roberto) 
+    paquete.estaPago(true)
+    paquete.destino(laMatrix)
+    empresaDeMensajeria.enviar(paquete)
+    assert.equals(0, empresaDeMensajeria.facturacion())
+    assert.that(empresaDeMensajeria.paquetesPendientes().contains(paquete))
+  }
+
+  test "Enviar conjunto de paquetes" {
+    empresaDeMensajeria.contratar(chuckNorris) 
+    paquete.estaPago(true)
+    paquetonViajero.agregarDestino(laMatrix)
+    paquetonViajero.montoPagado(100) 
+    empresaDeMensajeria.enviarPaquetes([paquete, paquetonViajero])
+    assert.equals(150, empresaDeMensajeria.facturacion())
+  }
+
+  test "Encontrar el paquete pendiente mas caro y enviarlo" {
+    empresaDeMensajeria.contratar(roberto)
+    paquete.destino(laMatrix) 
+    paquetonViajero.agregarDestino(laMatrix) 
+    empresaDeMensajeria.enviar(paquete)
+    empresaDeMensajeria.enviar(paquetonViajero)
+    assert.equals(2, empresaDeMensajeria.paquetesPendientes().size())
+    
+    empresaDeMensajeria.contratar(chuckNorris)
+    paquete.estaPago(true)
+    paquetonViajero.montoPagado(100)
+    
+    empresaDeMensajeria.enviarPendienteMasCaro()
+    assert.equals(100, empresaDeMensajeria.facturacion())
+    assert.equals(1, empresaDeMensajeria.paquetesPendientes().size())
+    assert.that(empresaDeMensajeria.paquetesPendientes().contains(paquete))
+  }
+
+  test "Nuevo mensajero (maria) y nuevo paquete (paqueteMagico)" {
+    empresaDeMensajeria.contratar(maria)
+    paqueteMagico.estaPago(true)
+    empresaDeMensajeria.enviar(paqueteMagico)
+    assert.equals(150, empresaDeMensajeria.facturacion())
+  }
+}

@@ -1,0 +1,45 @@
+import empresa.*
+import mensajeros.*
+import paquetes.*
+import destinos.*
+
+describe "Segunda parte: Empresa de mensajeria" {
+  method initialize() {
+    empresaDeMensajeria.reiniciar()
+  }
+
+  test "Contratar y despedir a un mensajero" {
+    empresaDeMensajeria.contratar(neo)
+    assert.equals(1, empresaDeMensajeria.mensajeros().size())
+    empresaDeMensajeria.despedir(neo)
+    assert.equals(0, empresaDeMensajeria.mensajeros().size())
+  }
+
+  test "Despedir a todos" {
+    empresaDeMensajeria.contratar(neo)
+    empresaDeMensajeria.contratar(chuckNorris)
+    empresaDeMensajeria.despedirATodos()
+    assert.equals(0, empresaDeMensajeria.mensajeros().size())
+  }
+
+  test "La mensajeria es grande si tiene mas de 2 mensajeros" {
+    empresaDeMensajeria.contratar(neo)
+    empresaDeMensajeria.contratar(chuckNorris)
+    assert.notThat(empresaDeMensajeria.esGrande())
+    empresaDeMensajeria.contratar(roberto)
+    assert.that(empresaDeMensajeria.esGrande())
+  }
+
+  test "Consultar si paquete puede ser entregado por el primer empleado" {
+    empresaDeMensajeria.contratar(chuckNorris)
+    paquete.estaPago(true)
+    paquete.destino(laMatrix)
+    assert.that(empresaDeMensajeria.primerEmpleadoPuedeEntregar(paquete))
+  }
+
+  test "Saber el peso del ultimo mensajero" {
+    empresaDeMensajeria.contratar(neo)
+    empresaDeMensajeria.contratar(chuckNorris)
+    assert.equals(80, empresaDeMensajeria.pesoDelUltimo())
+  }
+}
